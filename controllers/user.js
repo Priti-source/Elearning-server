@@ -74,33 +74,80 @@ export const verifyUser = TryCatch(async (req, res) => {
   });
 });
 
+// export const loginUser = TryCatch(async (req, res) => {
+//   const { email, password } = req.body;
+
+//   const user = await User.findOne({ email });
+
+//   if (!user)
+//     return res.status(400).json({
+//       message: "No User with this email",
+//     });
+
+//   const mathPassword = await bcrypt.compare(password, user.password);
+
+//   if (!mathPassword)
+//     return res.status(400).json({
+//       message: "wrong Password",
+//     });
+
+//   const token = jwt.sign({ _id: user._id }, process.env.Jwt_Sec, {
+//     expiresIn: "15d",
+//   });
+
+//   res.json({
+//     message: `Welcome back ${user.name}`,
+//     token,
+//     user,
+//   });
+// });
+
+
 export const loginUser = TryCatch(async (req, res) => {
   const { email, password } = req.body;
 
-  const user = await User.findOne({ email });
+  if (!email || !password) {
+    return res.status(400).json({
+      message: "Email and password are required",
+    });
+  }
 
-  if (!user)
+  const user = await User.findOne({
+    email: email.trim().toLowerCase(),
+  });
+
+  if (!user) {
     return res.status(400).json({
       message: "No User with this email",
     });
+  }
 
-  const mathPassword = await bcrypt.compare(password, user.password);
+  const isPasswordCorrect = await bcrypt.compare(
+    password,
+    user.password
+  );
 
-  if (!mathPassword)
+  if (!isPasswordCorrect) {
     return res.status(400).json({
-      message: "wrong Password",
+      message: "Wrong Password",
     });
+  }
 
-  const token = jwt.sign({ _id: user._id }, process.env.Jwt_Sec, {
-    expiresIn: "15d",
-  });
+  const token = jwt.sign(
+    { _id: user._id },
+    process.env.Jwt_Sec,
+    { expiresIn: "15d" }
+  );
 
-  res.json({
+  const safeUser = await User.findById(user._id).select("-password");
+
+  res.status(200).json({
     message: `Welcome back ${user.name}`,
     token,
-    user,
+    user: safeUser,
   });
 });
+
 
 export const myProfile = TryCatch(async (req, res) => {
   const user = await User.findById(req.user._id);

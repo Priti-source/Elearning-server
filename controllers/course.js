@@ -132,44 +132,108 @@ export const paymentVerification = TryCatch(async (req, res) => {
   }
 });
 
+// export const addProgress = TryCatch(async (req, res) => {
+//   const progress = await Progress.findOne({
+//     user: req.user._id,
+//     course: req.query.course,
+//   });
+
+//   const { lectureId } = req.query;
+
+//   if (progress.completedLectures.includes(lectureId)) {
+//     return res.json({
+//       message: "Progress recorded",
+//     });
+//   }
+
+//   progress.completedLectures.push(lectureId);
+
+//   await progress.save();
+
+//   res.status(201).json({
+//     message: "new Progress added",
+//   });
+// });
+
 export const addProgress = TryCatch(async (req, res) => {
-  const progress = await Progress.findOne({
-    user: req.user._id,
-    course: req.query.course,
-  });
+  const { course, lectureId } = req.query;
 
-  const { lectureId } = req.query;
-
-  if (progress.completedLectures.includes(lectureId)) {
-    return res.json({
-      message: "Progress recorded",
+  if (!course || !lectureId) {
+    return res.status(400).json({
+      message: "Course ID and Lecture ID are required",
     });
   }
 
-  progress.completedLectures.push(lectureId);
+  const progress = await Progress.findOne({
+    user: req.user._id,
+    course,
+  });
 
-  await progress.save();
+  if (!progress) {
+    return res.status(404).json({
+      message: "Course progress not found. Please purchase the course again or initialize progress.",
+    });
+  }
 
-  res.status(201).json({
-    message: "new Progress added",
+  if (!progress.completedLectures.includes(lectureId)) {
+    progress.completedLectures.push(lectureId);
+    await progress.save();
+  }
+
+  res.status(200).json({
+    message: "Progress recorded",
   });
 });
 
+// export const getYourProgress = TryCatch(async (req, res) => {
+//   const progress = await Progress.find({
+//     user: req.user._id,
+//     course: req.query.course,
+//   });
+
+//   if (!progress) return res.status(404).json({ message: "null" });
+
+//   const allLectures = (await Lecture.find({ course: req.query.course })).length;
+
+//   const completedLectures = progress[0].completedLectures.length;
+
+//   const courseProgressPercentage = (completedLectures * 100) / allLectures;
+
+//   res.json({
+//     courseProgressPercentage,
+//     completedLectures,
+//     allLectures,
+//     progress,
+//   });
+// });
+
 export const getYourProgress = TryCatch(async (req, res) => {
-  const progress = await Progress.find({
+  const { course } = req.query;
+
+  if (!course) {
+    return res.status(400).json({
+      message: "Course ID is required",
+    });
+  }
+
+  const progress = await Progress.findOne({
     user: req.user._id,
-    course: req.query.course,
+    course: course,
   });
 
-  if (!progress) return res.status(404).json({ message: "null" });
+  const allLectures = await Lecture.countDocuments({
+    course: course,
+  });
 
-  const allLectures = (await Lecture.find({ course: req.query.course })).length;
+  const completedLectures =
+    progress?.completedLectures?.length || 0;
 
-  const completedLectures = progress[0].completedLectures.length;
+  const courseProgressPercentage =
+    allLectures > 0
+      ? (completedLectures / allLectures) * 100
+      : 0;
 
-  const courseProgressPercentage = (completedLectures * 100) / allLectures;
-
-  res.json({
+  res.status(200).json({
     courseProgressPercentage,
     completedLectures,
     allLectures,
