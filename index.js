@@ -61,7 +61,7 @@ dotenv.config();
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 export const instance = new Razorpay({
-  key_id: process.env.Razorpay_Key,
+  key_id: process.env.Razorpay_key,
   key_secret: process.env.Razorpay_Secret,
 });
 
