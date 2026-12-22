@@ -1,37 +1,39 @@
 import mongoose from "mongoose";
 
-const schema=new mongoose.Schema({
-    name:{
-        type:String,
-        required:true,
+const schema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
     },
-    email:{
-        type:String,
-        required:true,
-        unique:true,
+    email: {
+      type: String,
+      required: true,
+      unique: true,
     },
-    password:{
-        type:String,
-        default:"user"
+    password: {
+      type: String,
+      required: true,
     },
-    role:{
-        type: String,
-        //required: true,
-        //enum: ["user"],
-        default: "user"
+    role: {
+      type: String,
+      default: "user",
     },
-    mainrole:{
-        type:String,
-        default:"user",
+    mainrole: {
+      type: String,
+      default: "user",
     },
-    subscription:[
-        {
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"Courses",
-    },],
-    resetPasswordExpire:Date,
+    subscription: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Courses",
+      },
+    ],
+    resetPasswordExpire: Date,
+  },
+  {
+    timestamps: true,
+  }
+);
 
-},{
-    timestamps:true
-});
-export const User=mongoose.model("User",schema)
+export const User = mongoose.model("User", schema);
